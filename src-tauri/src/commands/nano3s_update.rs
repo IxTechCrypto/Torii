@@ -39,6 +39,11 @@ struct KnownBundle {
 
 const KNOWN_BUNDLES: &[KnownBundle] = &[
     KnownBundle {
+        // SHA-256 for nano-mujina v5.1.0 bundle asset (Core 1 freeze recovery, smooth fan ramp, persistent targets, theme-synced LCD, BLE UI).
+        sha256: "e2d74a4eee0f79f6ea2cc0a2ea3d386b5a3ab92b62e783e773162440fcb54bd6",
+        label: "nano-mujina v5.1.0",
+    },
+    KnownBundle {
         // SHA-256 for nano-mujina v5.0.8 bundle asset (90C target, -100MHz floor, 140W ceiling in Target/MaxHash, Corona/Plasma screens).
         sha256: "304297efcfebfa70e557d0455951d5594089b46d33dd77649b1fd82ab0a93fdd",
         label: "nano-mujina v5.0.8",
@@ -370,7 +375,7 @@ pub async fn fetch_latest_nano3s_bundle(url: Option<String>) -> Result<String, S
                 .await
                 .unwrap_or_else(|_| crate::commands::github_releases::fallback_nano3s_release());
             let u = latest.bundle_url.unwrap_or_else(|| {
-                "https://github.com/IxTechCrypto/mujina/releases/download/v5.0.8/nano-mujina-v5.0.8-bundle.bin".to_string()
+                "https://github.com/IxTechCrypto/mujina/releases/download/v5.1.0/nano-mujina-v5.1.0-bundle.bin".to_string()
             });
             (u, latest.bundle_filename)
         }

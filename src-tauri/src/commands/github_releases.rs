@@ -38,16 +38,16 @@ pub struct LatestNano3sRelease {
 
 pub fn fallback_nano3s_release() -> LatestNano3sRelease {
     LatestNano3sRelease {
-        tag: "v5.0.8".to_string(),
-        release_name: "nano-mujina v5.0.8".to_string(),
+        tag: "v5.1.0".to_string(),
+        release_name: "nano-mujina v5.1.0".to_string(),
         bundle_url: Some(
-            "https://github.com/IxTechCrypto/mujina/releases/download/v5.0.8/nano-mujina-v5.0.8-bundle.bin".to_string(),
+            "https://github.com/IxTechCrypto/mujina/releases/download/v5.1.0/nano-mujina-v5.1.0-bundle.bin".to_string(),
         ),
-        bundle_filename: "nano-mujina-v5.0.8-bundle.bin".to_string(),
+        bundle_filename: "nano-mujina-v5.1.0-bundle.bin".to_string(),
         kdimg_url: Some(
-            "https://github.com/IxTechCrypto/mujina/releases/download/v5.0.8/nano-mujina-v5.0.8-release.kdimg".to_string(),
+            "https://github.com/IxTechCrypto/mujina/releases/download/v5.1.0/nano-mujina-v5.1.0-release.kdimg".to_string(),
         ),
-        html_url: "https://github.com/IxTechCrypto/mujina/releases/tag/v5.0.8".to_string(),
+        html_url: "https://github.com/IxTechCrypto/mujina/releases/tag/v5.1.0".to_string(),
     }
 }
 

@@ -79,6 +79,14 @@ const KNOWN_IMAGES: &[KnownImage] = &[
         role: Nano3sImageRole::Stock,
     },
     KnownImage {
+        // nano-mujina v5.1.0 full-flash image: Core 1 freeze recovery & silence escalation,
+        // smooth fan pre-ramping, persistent targets across boots, theme-synced circular LCD screens,
+        // and animated Bluetooth setup UI.
+        sha256: "57983d3a3e9c833f64dc6340448ba6f5b59e7de67020f4b4a3b4d2d57558c1c5",
+        label: "nano-mujina v5.1.0",
+        role: Nano3sImageRole::Mujina,
+    },
+    KnownImage {
         // nano-mujina v5.0.8 full-flash image: hardcoded 90C silicon target,
         // -100MHz per-chip tuning floor, full 140W PSU adoption in Target & MaxHash,
         // Screen 3 Auto Tuner Corona, Screen 6 Bitcoin Plasma Disk, size-optimized release build.

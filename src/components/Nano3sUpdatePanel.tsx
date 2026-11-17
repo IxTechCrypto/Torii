@@ -259,7 +259,7 @@ export default function Nano3sUpdatePanel() {
             placeholder={
               latestRelease
                 ? `path to ${latestRelease.bundle_filename}`
-                : "path to nano-mujina-v5.0.8-bundle.bin"
+                : "path to nano-mujina-v5.1.0-bundle.bin"
             }
             disabled={stage === "uploading" || stage === "rebooting"}
           />
