@@ -21,10 +21,11 @@ use serialport::SerialPortType;
 const BITAXE_RAW_VID: u16 = 0xc0de;
 const BITAXE_RAW_PID: u16 = 0xcafe;
 const BITAXE_RAW_NERDQAXE_PP_PID: u16 = 0xcaf1;
+const BITAXE_RAW_NERDQX_PID: u16 = 0xcaf2;
 const ESP32S3_GENERIC_VID: u16 = 0x303a;
 const ESP32S3_GENERIC_PID: u16 = 0x1001;
 
-#[derive(serde::Serialize, Clone, PartialEq, Eq)]
+#[derive(serde::Serialize, Debug, Clone, PartialEq, Eq)]
 #[serde(rename_all = "kebab-case")]
 pub enum BitaxeUsbStatus {
     RawInstalled,
@@ -44,9 +45,9 @@ pub struct UsbDeviceRecord {
 
 fn classify(vid: u16, pid: u16) -> Option<BitaxeUsbStatus> {
     match (vid, pid) {
-        (BITAXE_RAW_VID, BITAXE_RAW_PID) | (BITAXE_RAW_VID, BITAXE_RAW_NERDQAXE_PP_PID) => {
-            Some(BitaxeUsbStatus::RawInstalled)
-        }
+        (BITAXE_RAW_VID, BITAXE_RAW_PID)
+        | (BITAXE_RAW_VID, BITAXE_RAW_NERDQAXE_PP_PID)
+        | (BITAXE_RAW_VID, BITAXE_RAW_NERDQX_PID) => Some(BitaxeUsbStatus::RawInstalled),
         (ESP32S3_GENERIC_VID, ESP32S3_GENERIC_PID) => Some(BitaxeUsbStatus::FlashCandidate),
         _ => None,
     }
@@ -58,12 +59,22 @@ fn classify(vid: u16, pid: u16) -> Option<BitaxeUsbStatus> {
 /// vendor-ID assignment, not a per-device descriptor string:
 ///   - `0x303A` is Espressif's registered VID — the ESP32-S3's built-in USB
 ///     identity, i.e. what a stock/unflashed Bitaxe presents.
-///   - `0xc0de` is the VID bitaxe-raw's own firmware declares (`OSMU` / `shufps`).
+///   - `0xc0de` is the VID bitaxe-raw's own firmware declares (`OSMU` / `shufps` / `IxTech`).
 fn vid_vendor_name(vid: u16, pid: u16) -> Option<&'static str> {
     match (vid, pid) {
         (ESP32S3_GENERIC_VID, _) => Some("Espressif Systems"),
         (BITAXE_RAW_VID, BITAXE_RAW_NERDQAXE_PP_PID) => Some("shufps"),
+        (BITAXE_RAW_VID, BITAXE_RAW_NERDQX_PID) => Some("IxTech"),
         (BITAXE_RAW_VID, _) => Some("OSMU"),
+        _ => None,
+    }
+}
+
+fn fallback_product_name(vid: u16, pid: u16) -> Option<&'static str> {
+    match (vid, pid) {
+        (BITAXE_RAW_VID, BITAXE_RAW_PID) => Some("Bitaxe Gamma"),
+        (BITAXE_RAW_VID, BITAXE_RAW_NERDQAXE_PP_PID) => Some("NerdQAxe++"),
+        (BITAXE_RAW_VID, BITAXE_RAW_NERDQX_PID) => Some("NerdQX"),
         _ => None,
     }
 }
@@ -140,11 +151,7 @@ pub async fn enumerate() -> Result<Vec<UsbDeviceRecord>, String> {
 
         // Prefer nusb's real device-reported product string; fall back to
         // model-specific name or serialport's synthetic friendly name.
-        let fallback_product = match (info.vid, info.pid) {
-            (BITAXE_RAW_VID, BITAXE_RAW_PID) => Some("Bitaxe Gamma".to_string()),
-            (BITAXE_RAW_VID, BITAXE_RAW_NERDQAXE_PP_PID) => Some("NerdQAxe++".to_string()),
-            _ => None,
-        };
+        let fallback_product = fallback_product_name(info.vid, info.pid).map(str::to_string);
 
         if let Some(real) = matched {
             info.product = real
@@ -256,7 +263,46 @@ pub async fn peek_usb_serial(port: String) -> Result<String, String> {
 
 #[cfg(test)]
 mod tests {
-    use super::strip_ansi;
+    use super::{
+        BITAXE_RAW_NERDQAXE_PP_PID, BITAXE_RAW_NERDQX_PID, BITAXE_RAW_PID, BITAXE_RAW_VID,
+        BitaxeUsbStatus, ESP32S3_GENERIC_PID, ESP32S3_GENERIC_VID, classify,
+        fallback_product_name, strip_ansi, vid_vendor_name,
+    };
+
+    #[test]
+    fn classifies_and_maps_nerdqx_usb_identity() {
+        assert_eq!(
+            classify(BITAXE_RAW_VID, BITAXE_RAW_NERDQX_PID),
+            Some(BitaxeUsbStatus::RawInstalled)
+        );
+        assert_eq!(
+            vid_vendor_name(BITAXE_RAW_VID, BITAXE_RAW_NERDQX_PID),
+            Some("IxTech")
+        );
+        assert_eq!(
+            fallback_product_name(BITAXE_RAW_VID, BITAXE_RAW_NERDQX_PID),
+            Some("NerdQX")
+        );
+
+        // Existing boards remain intact alongside NerdQX.
+        assert_eq!(
+            classify(BITAXE_RAW_VID, BITAXE_RAW_PID),
+            Some(BitaxeUsbStatus::RawInstalled)
+        );
+        assert_eq!(vid_vendor_name(BITAXE_RAW_VID, BITAXE_RAW_PID), Some("OSMU"));
+        assert_eq!(
+            classify(BITAXE_RAW_VID, BITAXE_RAW_NERDQAXE_PP_PID),
+            Some(BitaxeUsbStatus::RawInstalled)
+        );
+        assert_eq!(
+            vid_vendor_name(BITAXE_RAW_VID, BITAXE_RAW_NERDQAXE_PP_PID),
+            Some("shufps")
+        );
+        assert_eq!(
+            classify(ESP32S3_GENERIC_VID, ESP32S3_GENERIC_PID),
+            Some(BitaxeUsbStatus::FlashCandidate)
+        );
+    }
 
     #[test]
     fn strips_esp_idf_color_codes() {

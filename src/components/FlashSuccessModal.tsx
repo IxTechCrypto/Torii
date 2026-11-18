@@ -1,4 +1,5 @@
 import { openUrl } from "@tauri-apps/plugin-opener";
+import { formatHardwareModelWithPid } from "../types";
 
 interface Props {
   model?: string;
@@ -11,7 +12,7 @@ export default function FlashSuccessModal({
   onProceedToMonitor,
   onBackToDevices,
 }: Props) {
-  const modelName = model === "nerdqaxe-pp" ? "NerdQAxe++ (0xcaf1)" : "Bitaxe Gamma (0xcafe)";
+  const modelName = formatHardwareModelWithPid(model);
 
   async function handleOpenLocalDashboard() {
     const url = "http://127.0.0.1:7785";
@@ -46,7 +47,7 @@ export default function FlashSuccessModal({
                 <div className="flash-step-content">
                   <div className="flash-step-heading">Press Hardware RESET Button</div>
                   <div className="flash-step-desc">
-                    The ESP32-S3 stays in bootloader download mode after native USB flashing. Press the physical <strong>RESET</strong> button on the Bitaxe once (or unplug and replug the USB cable) to boot the new firmware.
+                    The ESP32-S3 stays in bootloader download mode after native USB flashing. Press the physical <strong>RESET</strong> button on the board once (or unplug and replug the USB cable) to boot the new firmware.
                   </div>
                 </div>
               </div>
@@ -56,7 +57,7 @@ export default function FlashSuccessModal({
                 <div className="flash-step-content">
                   <div className="flash-step-heading">Verify Windows Enumeration</div>
                   <div className="flash-step-desc">
-                    After resetting, Windows will re-enumerate the device as a custom pass-through mining board (<code>C0DE:CAFE</code> or <code>C0DE:CAF1</code>).
+                    After resetting, Windows will re-enumerate the device as a custom pass-through mining board (<code>C0DE:CAFE</code>, <code>C0DE:CAF1</code>, or <code>C0DE:CAF2</code>).
                   </div>
                 </div>
               </div>

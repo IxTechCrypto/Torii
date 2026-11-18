@@ -13,6 +13,8 @@ pub const DEFAULT_BITAXE_RAW_GAMMA_ELF: &str =
     r"D:\github\bitaxe-raw\bin\bitaxe-raw-gamma";
 pub const DEFAULT_BITAXE_RAW_NERDQAXE_PP_ELF: &str =
     r"D:\github\bitaxe-raw\bin\bitaxe-raw-nerdqaxe-pp";
+pub const DEFAULT_BITAXE_RAW_NERDQX_ELF: &str =
+    r"D:\github\bitaxe-raw\bin\bitaxe-raw-nerdqx";
 pub const DEFAULT_NANO3S_MUJINA_KDIMG: &str = r"C:\Users\grant\Downloads\nano-mujina-v5.0.8-release.kdimg";
 pub const DEFAULT_NANO3S_MUJINA_BUNDLE: &str = r"C:\Users\grant\Downloads\nano-mujina-v5.0.8-bundle.bin";
 pub const DEFAULT_NANO3S_STOCK_KDIMG: &str = r"D:\github\Avalon_Nano3s\output\stock.kdimg";
@@ -83,7 +85,7 @@ pub fn resolve_install_script() -> Result<String, String> {
 }
 
 /// Resolve `bitaxe-raw` firmware ELF for a specific hardware model.
-/// Supports "gamma" (default) and "nerdqaxe-pp".
+/// Supports "gamma" (default), "nerdqaxe-pp", and "nerdqx".
 pub fn resolve_bitaxe_raw_elf(model: Option<&str>) -> Result<String, String> {
     if let Ok(path) = std::env::var("BITAXE_RAW_FIRMWARE_ELF") {
         if Path::new(&path).exists() {
@@ -93,6 +95,7 @@ pub fn resolve_bitaxe_raw_elf(model: Option<&str>) -> Result<String, String> {
 
     let default_model_path = match model.unwrap_or("gamma") {
         "nerdqaxe-pp" => DEFAULT_BITAXE_RAW_NERDQAXE_PP_ELF,
+        "nerdqx" => DEFAULT_BITAXE_RAW_NERDQX_ELF,
         _ => DEFAULT_BITAXE_RAW_GAMMA_ELF,
     };
 

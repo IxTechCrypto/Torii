@@ -17,10 +17,12 @@ import HandoffDashboardModal from "./components/HandoffDashboardModal";
 import { checkAppUpdate, peekUsbSerial, preview } from "./api";
 import { detectAsic } from "./asic";
 import {
+  formatHardwareModelName,
   formatKdimgSummary,
   formatUsbDeviceSummary,
   NANO_MUJINA_API_PORT,
   type AppUpdateInfo,
+  type BitaxeHardwareModel,
   type HostRecord,
   type InstallConfig,
   type KdimgInfo,
@@ -46,7 +48,7 @@ function App() {
   const [usbPeekText, setUsbPeekText] = useState<string | null>(null);
   const [usbPeekLoading, setUsbPeekLoading] = useState(false);
   const [usbFlashPort, setUsbFlashPort] = useState<string | null>(null);
-  const [selectedHardwareModel, setSelectedHardwareModel] = useState<"gamma" | "nerdqaxe-pp">("gamma");
+  const [selectedHardwareModel, setSelectedHardwareModel] = useState<BitaxeHardwareModel>("gamma");
   const [showFlashSuccessModal, setShowFlashSuccessModal] = useState(false);
   const [telemetryPort, setTelemetryPort] = useState<number | undefined>(undefined);
   const [nano3sPending, setNano3sPending] = useState<{ info: KdimgInfo; role: Nano3sImageRole } | null>(null);
@@ -82,7 +84,12 @@ function App() {
     setUsbPeekText(null);
     peekUsbSerial(usbConfirmPending.port)
       .then((text) => {
-        if (!cancelled) setUsbPeekText(text);
+        if (cancelled) return;
+        setUsbPeekText(text);
+        const detected = detectAsic(text);
+        if (detected?.hardwareModel && usbConfirmPending.status === "flash-candidate") {
+          setSelectedHardwareModel(detected.hardwareModel);
+        }
       })
       .catch((e) => {
         if (!cancelled) setUsbPeekText(`(peek error: ${e})`);
@@ -131,7 +138,9 @@ function App() {
 
   function handleUsbSelect(record: UsbDeviceRecord) {
     setUsbConfirmPending(record);
-    if (record.product?.toLowerCase().includes("nerdqaxe") || record.pid === 0xcaf1) {
+    if (record.pid === 0xcaf2 || /\bnerd\s*qx\b/i.test(record.product ?? "")) {
+      setSelectedHardwareModel("nerdqx");
+    } else if (record.pid === 0xcaf1 || record.product?.toLowerCase().includes("nerdqaxe")) {
       setSelectedHardwareModel("nerdqaxe-pp");
     } else {
       setSelectedHardwareModel("gamma");
@@ -269,7 +278,7 @@ function App() {
     : usbUnsupported
       ? {
           level: "danger" as const,
-          text: `Detected ${usbAsic!.chip} (${usbAsic!.model}) — not supported. mujina currently drives only the Bitaxe Gamma (BM1370). Flashing would overwrite AxeOS and the board still wouldn't mine, so it's blocked.`,
+          text: `Detected ${usbAsic!.chip} (${usbAsic!.model}) — not supported. mujina currently drives only BM1370 boards (Bitaxe Gamma, NerdQAxe++, NerdQX). Flashing would overwrite AxeOS and the board still wouldn't mine, so it's blocked.`,
         }
       : usbAsic?.supported
         ? { level: "info" as const, text: `Detected ${usbAsic.chip} (${usbAsic.model}) — supported.` }
@@ -412,7 +421,7 @@ function App() {
             isInline={true}
             title="Confirm bitaxe-raw flash"
             warning="This writes new firmware onto the ESP32-S3 over USB."
-            actionLabel={`Flash bitaxe-raw (${selectedHardwareModel === "nerdqaxe-pp" ? "NerdQAxe++" : "Bitaxe Gamma"})`}
+            actionLabel={`Flash bitaxe-raw (${formatHardwareModelName(selectedHardwareModel)})`}
             confirmDisabled={usbPeekLoading || usbUnsupported}
             notice={usbNotice}
             previewText={
@@ -454,6 +463,16 @@ function App() {
                     onChange={() => setSelectedHardwareModel("nerdqaxe-pp")}
                   />
                   <span>NerdQAxe++ (BM1370, 4 chips, 0xcaf1)</span>
+                </label>
+                <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", cursor: "pointer" }}>
+                  <input
+                    type="radio"
+                    name="hardwareModel"
+                    value="nerdqx"
+                    checked={selectedHardwareModel === "nerdqx"}
+                    onChange={() => setSelectedHardwareModel("nerdqx")}
+                  />
+                  <span>NerdQX (4x BM1370, TMP451 Mux, 0xcaf2)</span>
                 </label>
               </div>
             </div>

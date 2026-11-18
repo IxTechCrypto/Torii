@@ -62,7 +62,7 @@ export default function HardwareArchetypeSelector({
             <span style={{ fontSize: "0.75rem", color: "#8a9ba8", textTransform: "uppercase" }}>Host-Driven / Dongle</span>
           </div>
           <p style={{ margin: "0.5rem 0 0", fontSize: "0.82rem", color: "#a0b0c0", lineHeight: 1.4 }}>
-            For USB accelerators plugged into your PC/Pi (Bitaxe Gamma, NerdQAxe++). Flashes raw firmware; driven by local host daemon.
+            For USB accelerators plugged into your PC/Pi (Bitaxe Gamma, NerdQAxe++, NerdQX). Flashes raw firmware; driven by local host daemon.
           </p>
         </button>
       </div>

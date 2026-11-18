@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { flashBitaxeRaw, onBitaxeFlashDone, onBitaxeFlashLog } from "../api";
+import { formatHardwareModelName } from "../types";
 import LogActionBar from "./LogActionBar";
 
 interface Props {
@@ -59,7 +60,7 @@ export default function BitaxeFlashLog({ port, model, onDone }: Props) {
     preRef.current?.scrollTo({ top: preRef.current.scrollHeight });
   }, [lines]);
 
-  const modelLabel = model === "nerdqaxe-pp" ? "NerdQAxe++" : "Bitaxe Gamma";
+  const modelLabel = formatHardwareModelName(model);
 
   return (
     <div>
@@ -74,7 +75,7 @@ export default function BitaxeFlashLog({ port, model, onDone }: Props) {
       {exitCode === 0 && (
         <p className="scan-hint">
           If mujina-minerd doesn't pick the board up within a few seconds, press the
-          Bitaxe's RESET button — this hardware doesn't always restart itself after a flash.
+          board's RESET button — this hardware doesn't always restart itself after a flash.
         </p>
       )}
     </div>

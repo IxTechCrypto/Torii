@@ -64,6 +64,30 @@ export function isInstallable(_r: HostRecord): boolean {
 // Mirrors commands::usb::BitaxeUsbStatus (`#[serde(rename_all = "kebab-case")]`).
 export type BitaxeUsbStatus = "raw-installed" | "flash-candidate";
 
+export type BitaxeHardwareModel = "gamma" | "nerdqaxe-pp" | "nerdqx";
+
+export function formatHardwareModelName(model?: string): string {
+  switch (model) {
+    case "nerdqx":
+      return "NerdQX";
+    case "nerdqaxe-pp":
+      return "NerdQAxe++";
+    default:
+      return "Bitaxe Gamma";
+  }
+}
+
+export function formatHardwareModelWithPid(model?: string): string {
+  switch (model) {
+    case "nerdqx":
+      return "NerdQX (0xcaf2)";
+    case "nerdqaxe-pp":
+      return "NerdQAxe++ (0xcaf1)";
+    default:
+      return "Bitaxe Gamma (0xcafe)";
+  }
+}
+
 export interface UsbDeviceRecord {
   port: string;
   vid: number;
