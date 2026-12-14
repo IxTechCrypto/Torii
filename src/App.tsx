@@ -482,9 +482,9 @@ function App() {
         {screen === "nano3s-confirm" && nano3sPending && (
           <ConfirmModal
             isInline={true}
-            title={nano3sPending.role === "mujina" ? "Confirm nano-mujina install" : "Confirm stock firmware restore"}
+            title={nano3sPending.role === "mujina" ? "Confirm ixOS install" : "Confirm stock firmware restore"}
             warning="This rewrites the Nano 3S's whole SPI NAND over USB, replacing the firmware on both cores and its saved Wi-Fi and pool settings. A failed flash can be retried from burn mode."
-            actionLabel={nano3sPending.role === "mujina" ? "Flash nano-mujina" : "Flash stock firmware"}
+            actionLabel={nano3sPending.role === "mujina" ? "Flash ixOS" : "Flash stock firmware"}
             confirmDisabled={nano3sPending.info.warnings.length > 0 && !nano3sWarningsAccepted}
             previewText={formatKdimgSummary(nano3sPending.info)}
             onConfirm={handleNano3sConfirm}

@@ -38,16 +38,16 @@ pub struct LatestNano3sRelease {
 
 pub fn fallback_nano3s_release() -> LatestNano3sRelease {
     LatestNano3sRelease {
-        tag: "v5.1.0".to_string(),
-        release_name: "nano-mujina v5.1.0".to_string(),
+        tag: "v5.3.0".to_string(),
+        release_name: "Mujina v5.3.0".to_string(),
         bundle_url: Some(
-            "https://github.com/IxTechCrypto/mujina/releases/download/v5.1.0/nano-mujina-v5.1.0-bundle.bin".to_string(),
+            "https://github.com/IxTechCrypto/mujina/releases/download/v5.3.0/nano-mujina-v5.3.0-bundle.bin".to_string(),
         ),
-        bundle_filename: "nano-mujina-v5.1.0-bundle.bin".to_string(),
+        bundle_filename: "nano-mujina-v5.3.0-bundle.bin".to_string(),
         kdimg_url: Some(
-            "https://github.com/IxTechCrypto/mujina/releases/download/v5.1.0/nano-mujina-v5.1.0-release.kdimg".to_string(),
+            "https://github.com/IxTechCrypto/mujina/releases/download/v5.3.0/nano-mujina-v5.3.0-release.kdimg".to_string(),
         ),
-        html_url: "https://github.com/IxTechCrypto/mujina/releases/tag/v5.1.0".to_string(),
+        html_url: "https://github.com/IxTechCrypto/mujina/releases/tag/v5.3.0".to_string(),
     }
 }
 
@@ -59,7 +59,7 @@ pub async fn get_latest_nano3s_release() -> Result<LatestNano3sRelease, String> 
         .build()
         .map_err(|e| format!("http client init failed: {e}"))?;
 
-    for &(url, _) in MUJINA_RELEASE_URLS {
+    for &(url, _, _) in MUJINA_RELEASE_URLS {
         let Ok(resp) = client
             .get(url)
             .header("Accept", "application/vnd.github+json")
@@ -126,22 +126,34 @@ pub async fn get_latest_nano3s_release() -> Result<LatestNano3sRelease, String> 
 
 static REMOTE_DIGESTS_CACHE: OnceLock<Mutex<Option<Vec<RemoteAssetDigest>>>> = OnceLock::new();
 
-const MUJINA_RELEASE_URLS: &[(&str, &str)] = &[
+const MUJINA_RELEASE_URLS: &[(&str, &str, bool)] = &[
     (
         "https://api.github.com/repos/IxTechCrypto/mujina/releases?per_page=10",
         "nano-mujina",
+        true,
     ),
     (
         "https://api.github.com/repos/aadhi1014/nano-mujina/releases?per_page=10",
         "nano-mujina",
+        false,
     ),
 ];
 
 const TORII_LATEST_RELEASE_URL: &str =
     "https://api.github.com/repos/IxTechCrypto/Torii/releases/latest";
 
+fn tag_major_version(tag: &str) -> Option<u32> {
+    let trimmed = tag.trim().strip_prefix('v').or_else(|| tag.trim().strip_prefix('V')).unwrap_or(tag.trim());
+    let major_str = trimmed.split('.').next()?;
+    major_str.parse::<u32>().ok()
+}
+
 /// Parse GitHub release JSON array into a list of `(sha256, label, asset_name)`.
-pub fn parse_github_releases(json: &serde_json::Value, prefix: &str) -> Vec<RemoteAssetDigest> {
+pub fn parse_github_releases(
+    json: &serde_json::Value,
+    prefix: &str,
+    ixos_from_v6: bool,
+) -> Vec<RemoteAssetDigest> {
     let mut out = Vec::new();
     let Some(releases) = json.as_array() else {
         return out;
@@ -168,7 +180,14 @@ pub fn parse_github_releases(json: &serde_json::Value, prefix: &str) -> Vec<Remo
             if hex.len() == 64 && hex.bytes().all(|b| b.is_ascii_hexdigit()) {
                 out.push(RemoteAssetDigest {
                     sha256: hex,
-                    label: format!("{prefix} {tag} (GitHub Release)"),
+                    label: format!(
+                        "{} {tag} (GitHub Release)",
+                        if ixos_from_v6 && tag_major_version(tag).is_some_and(|m| m >= 6) {
+                            "ixOS"
+                        } else {
+                            prefix
+                        }
+                    ),
                 });
             }
         }
@@ -193,7 +212,7 @@ async fn fetch_remote_digests() -> Vec<RemoteAssetDigest> {
     };
 
     let mut all = Vec::new();
-    for &(url, prefix) in MUJINA_RELEASE_URLS {
+    for &(url, prefix, ixos_from_v6) in MUJINA_RELEASE_URLS {
         if let Ok(resp) = client
             .get(url)
             .header("Accept", "application/vnd.github+json")
@@ -202,7 +221,7 @@ async fn fetch_remote_digests() -> Vec<RemoteAssetDigest> {
         {
             if resp.status().is_success() {
                 if let Ok(val) = resp.json::<serde_json::Value>().await {
-                    all.extend(parse_github_releases(&val, prefix));
+                    all.extend(parse_github_releases(&val, prefix, ixos_from_v6));
                 }
             }
         }
@@ -336,13 +355,41 @@ mod tests {
                 ]
             }
         ]);
-        let parsed = parse_github_releases(&sample, "nano-mujina");
+        let parsed = parse_github_releases(&sample, "nano-mujina", true);
         assert_eq!(parsed.len(), 1);
         assert_eq!(
             parsed[0].sha256,
             "2a53c4402dcfb3ec49c4012a2aa501e8116d0968e8a24a461a353966d925089e"
         );
         assert_eq!(parsed[0].label, "nano-mujina v5.0.1 (GitHub Release)");
+
+        let v6_sample = serde_json::json!([
+            {
+                "tag_name": "v6.0.0",
+                "assets": [
+                    {
+                        "name": "ixos-nano3s-v6.0.0-release.kdimg",
+                        "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                    }
+                ]
+            },
+            {
+                "tag_name": "v7.1.0",
+                "assets": [
+                    {
+                        "name": "ixos-nano3s-v7.1.0-release.kdimg",
+                        "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                    }
+                ]
+            }
+        ]);
+        let v6_parsed = parse_github_releases(&v6_sample, "nano-mujina", true);
+        assert_eq!(v6_parsed.len(), 2);
+        assert_eq!(v6_parsed[0].label, "ixOS v6.0.0 (GitHub Release)");
+        assert_eq!(v6_parsed[1].label, "ixOS v7.1.0 (GitHub Release)");
+
+        let upstream_v6 = parse_github_releases(&v6_sample, "nano-mujina", false);
+        assert_eq!(upstream_v6[0].label, "nano-mujina v6.0.0 (GitHub Release)");
     }
 
     #[test]

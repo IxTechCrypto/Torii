@@ -130,7 +130,7 @@ export default function Nano3sPanel({ onReady }: Props) {
               transition: "all 0.15s ease",
             }}
           >
-            ⚡ Install Mujina (nano-mujina)
+            ⚡ Install ixOS (Mujina)
           </button>
           <button
             type="button"
@@ -283,7 +283,7 @@ export default function Nano3sPanel({ onReady }: Props) {
               setImagePath(e.target.value);
               setInfo(null);
             }}
-            placeholder={role === "mujina" ? "Select nano-mujina .kdimg..." : "Select Canaan stock .kdimg..."}
+            placeholder={role === "mujina" ? "Select ixOS / nano-mujina .kdimg..." : "Select Canaan stock .kdimg..."}
           />
           <button
             type="button"
@@ -353,7 +353,7 @@ export default function Nano3sPanel({ onReady }: Props) {
             boxShadow: (!oneDevice || !imageOk) ? "none" : "0 0 16px rgba(0, 240, 255, 0.4)",
           }}
         >
-          {role === "mujina" ? "⚡ Review & Flash nano-mujina ➔" : "↩ Review & Restore Canaan Stock ➔"}
+          {role === "mujina" ? "⚡ Review & Flash ixOS ➔" : "↩ Review & Restore Canaan Stock ➔"}
         </button>
         {(!oneDevice || !imageOk) && (
           <p style={{ textAlign: "center", fontSize: "0.75rem", color: "#6a7b8a", margin: "0.5rem 0 0" }}>

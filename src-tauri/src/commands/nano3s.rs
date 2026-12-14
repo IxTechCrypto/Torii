@@ -79,6 +79,21 @@ const KNOWN_IMAGES: &[KnownImage] = &[
         role: Nano3sImageRole::Stock,
     },
     KnownImage {
+        // nano-mujina v5.3.0 full-flash image: self-healing /mntapp OTA & ipc6.log cap,
+        // live multi-pool hashrate allocation + low-diff share deadlock fix, Canaan A3197S
+        // RTOS SDK PLL/PVT hardening, Stage 2 ChipTuner droop/polish suite, Dune theme, and U-Boot splash.
+        sha256: "72af3d32a517191dd2fdaf35e508793090caff073a8206c7af3ec0251568a3f3",
+        label: "nano-mujina v5.3.0",
+        role: Nano3sImageRole::Mujina,
+    },
+    KnownImage {
+        // nano-mujina v5.2.0 full-flash image: hardware buzzer & sound themes, circular ixlogo
+        // animation, /tmp/fb_page UBIFS protection, and 25ms key-down button response.
+        sha256: "5a19dc47480e5f633fef0ef046caf616bf16818078477f0610d6990833967b64",
+        label: "nano-mujina v5.2.0",
+        role: Nano3sImageRole::Mujina,
+    },
+    KnownImage {
         // nano-mujina v5.1.0 full-flash image: Core 1 freeze recovery & silence escalation,
         // smooth fan pre-ramping, persistent targets across boots, theme-synced circular LCD screens,
         // and animated Bluetooth setup UI.

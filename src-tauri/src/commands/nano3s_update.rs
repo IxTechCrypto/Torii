@@ -39,6 +39,11 @@ struct KnownBundle {
 
 const KNOWN_BUNDLES: &[KnownBundle] = &[
     KnownBundle {
+        // SHA-256 for nano-mujina v5.3.0 bundle asset (self-healing /mntapp & ipc6.log cap, multi-pool + share deadlock fix, A3197S SDK PLL/PVT, Stage 2 ChipTuner, Dune theme).
+        sha256: "fd90e61dcc4798e5695d9d170bfdbf57dea97980ee50e459cdf41478b846dfc0",
+        label: "nano-mujina v5.3.0",
+    },
+    KnownBundle {
         // SHA-256 for nano-mujina v5.1.0 bundle asset (Core 1 freeze recovery, smooth fan ramp, persistent targets, theme-synced LCD, BLE UI).
         sha256: "e2d74a4eee0f79f6ea2cc0a2ea3d386b5a3ab92b62e783e773162440fcb54bd6",
         label: "nano-mujina v5.1.0",
@@ -375,7 +380,7 @@ pub async fn fetch_latest_nano3s_bundle(url: Option<String>) -> Result<String, S
                 .await
                 .unwrap_or_else(|_| crate::commands::github_releases::fallback_nano3s_release());
             let u = latest.bundle_url.unwrap_or_else(|| {
-                "https://github.com/IxTechCrypto/mujina/releases/download/v5.1.0/nano-mujina-v5.1.0-bundle.bin".to_string()
+                "https://github.com/IxTechCrypto/mujina/releases/download/v5.3.0/nano-mujina-v5.3.0-bundle.bin".to_string()
             });
             (u, latest.bundle_filename)
         }

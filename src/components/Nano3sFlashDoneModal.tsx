@@ -31,7 +31,7 @@ export default function Nano3sFlashDoneModal({ role, onMonitor, onBack }: Props)
           <div className="flash-success-header">
             <div className="flash-success-badge">✓ FLASH COMPLETE</div>
             <h2 className="flash-success-title">
-              {isMujina ? "nano-mujina is on the Nano 3S" : "Canaan stock firmware restored"}
+              {isMujina ? "ixOS is on the Nano 3S" : "Canaan stock firmware restored"}
             </h2>
           </div>
 
@@ -56,7 +56,7 @@ export default function Nano3sFlashDoneModal({ role, onMonitor, onBack }: Props)
               </Step>
               {isMujina && (
                 <Step n={4} heading="Enter the miner's IP address">
-                  From your router or the device's screen. nano-mujina serves its dashboard and API on port 80.
+                  From your router or the device's screen. ixOS serves its dashboard and API on port 80.
                   <div className="scan-controls" style={{ marginTop: "0.5rem" }}>
                     <input value={ip} onChange={(e) => setIp(e.target.value)} placeholder="192.168.1.x" />
                   </div>

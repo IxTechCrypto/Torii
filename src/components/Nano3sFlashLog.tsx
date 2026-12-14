@@ -66,7 +66,7 @@ export default function Nano3sFlashLog({ imagePath, role, acceptWarnings, onDone
 
   return (
     <div>
-      <h2>{role === "mujina" ? "Installing nano-mujina" : "Restoring Canaan stock firmware"} on the Nano 3S</h2>
+      <h2>{role === "mujina" ? "Installing ixOS (Mujina)" : "Restoring Canaan stock firmware"} on the Nano 3S</h2>
       {exitCode === null && refusal === null && (
         <p className="scan-hint">Don't unplug the cable or power until this finishes.</p>
       )}

@@ -211,7 +211,7 @@ export default function Nano3sUpdatePanel() {
         <label>
           Update over the network
           <small>
-            For a Nano 3S already running nano-mujina. Uploads a firmware bundle (.bin), replaces mujina-minerd,
+            For a Nano 3S already running ixOS / nano-mujina. Uploads a firmware bundle (.bin), replaces mujina-minerd,
             and safely reboots. Wi-Fi, pool, fan, and tuning settings are kept intact.
           </small>
         </label>
@@ -259,7 +259,7 @@ export default function Nano3sUpdatePanel() {
             placeholder={
               latestRelease
                 ? `path to ${latestRelease.bundle_filename}`
-                : "path to nano-mujina-v5.1.0-bundle.bin"
+                : "path to nano-mujina-v5.3.0-bundle.bin"
             }
             disabled={stage === "uploading" || stage === "rebooting"}
           />
