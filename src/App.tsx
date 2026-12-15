@@ -298,7 +298,7 @@ function App() {
         </div>
         <header className="app-header" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-            <img src="/torii-icon.svg" alt="" className="app-logo" />
+            <img src="/ixtech-logo.png" alt="IxTech" className="app-logo" style={{ width: "auto", objectFit: "contain" }} />
             <h1>Torii</h1>
             {appUpdate && (
               <span style={{ fontSize: "0.72rem", color: "#6a7b8a", fontFamily: "'Share Tech Mono', monospace" }}>
